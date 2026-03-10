@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You're In - GoPlay Waitlist</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #111;
+      text-align: center;
+    }
+
+    .wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      display: block;
+      margin: 0 auto 28px;
+      border-radius: 24px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.18);
+    }
+
+    .card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 34px 22px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.10);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 42px;
+      line-height: 1.1;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: 18px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .stat {
+      margin: 10px auto 18px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #1b8d4e;
+    }
+
+    .link-box {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #d1d1d1;
+      font-size: 15px;
+      margin: 14px 0 16px;
+      background: #fafafa;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background: #1fc46b;
+      text-decoration: none;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      background: #2c3e50;
+    }
+
+    .note {
+      font-size: 14px;
+      color: #666;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .wrapper { padding: 18px 14px 40px; }
+      h1 { font-size: 32px; }
+      p { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <img src="goplay-waitlist.jpg" alt="GoPlay Waitlist" class="hero" />
+
+    <div class="card">
+      <h1>You’re on the GoPlay Waitlist!</h1>
+      <p>Thanks for signing up. Share your link with friends to move up the list.</p>
+
+      <div id="position" class="stat"></div>
+      <div id="count" class="stat"></div>
+
+      <p>Your personal referral link:</p>
+      <input id="refLink" class="link-box" readonly />
+
+      <div class="button-row">
+        <button id="copyBtn" class="btn" type="button">Copy Link</button>
+        <button id="shareBtn" class="btn secondary" type="button">Share</button>
+        <a href="/index.html" class="btn">Back to Home</a>
+      </div>
+
+      <div class="note">
+        Invite more families to join GoPlay and climb the waitlist.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code') || '';
+    const position = params.get('position') || '';
+    const count = params.get('count') || '';
+
+    const referralLink = `${window.location.origin}/?ref=${encodeURIComponent(code)}`;
+    document.getElementById('refLink').value = referralLink;
+
+    if (position) {
+      document.getElementById('position').textContent = `Your current waitlist spot: #${Number(position).toLocaleString()}`;
+    }
+
+    if (count) {
+      document.getElementById('count').textContent = `${Number(count).toLocaleString()} families have joined so far`;
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(referralLink);
+        document.getElementById('copyBtn').textContent = 'Copied!';
+        setTimeout(() => {
+          document.getElementById('copyBtn').textContent = 'Copy Link';
+        }, 1500);
+      } catch (err) {
+        alert('Copy failed. You can still copy the link manually.');
+      }
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Join me on the GoPlay waitlist',
+            text: 'Join the GoPlay waitlist with my referral link:',
+            url: referralLink
+          });
+        } catch (err) {}
+      } else {
+        alert('Sharing is not supported on this device. Please copy the link instead.');
+      }
+    });
+  </script>
+</body>
+</html>
