@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoPlay Waitlist</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #111;
+      text-align: center;
+    }
+
+    .wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 940px;
+      height: auto;
+      display: block;
+      margin: 0 auto 28px;
+      border-radius: 24px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.18);
+    }
+
+    h1 {
+      margin: 10px 0 10px;
+      font-size: 48px;
+      line-height: 1.08;
+    }
+
+    .sub {
+      margin: 0 auto 18px;
+      max-width: 760px;
+      font-size: 20px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .count {
+      margin: 0 auto 28px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1b8d4e;
+      min-height: 24px;
+    }
+
+    .form-card {
+      max-width: 480px;
+      margin: 0 auto 28px;
+      background: #fff;
+      padding: 28px 22px 24px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.10);
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 0 0 14px;
+      font-size: 16px;
+      border: 1px solid #d1d1d1;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #1fc46b;
+      box-shadow: 0 0 0 3px rgba(31,196,107,0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      background: #1fc46b;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #18ad5d;
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 14px;
+      color: #c0392b;
+    }
+
+    .reward-grid {
+      max-width: 900px;
+      margin: 30px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .reward {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+      text-align: left;
+    }
+
+    .reward h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .reward p {
+      margin: 0;
+      color: #555;
+      line-height: 1.45;
+    }
+
+    .small {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    @media (max-width: 680px) {
+      .wrapper { padding: 18px 14px 40px; }
+      h1 { font-size: 34px; }
+      .sub { font-size: 17px; }
+      .reward-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <img src="goplay-waitlist.jpg" alt="Join the GoPlay Waitlist" class="hero" />
+
+    <h1>Join the GoPlay Waitlist</h1>
+    <p class="sub">
+      A safer, more active way for kids and families to discover parks, playdates, and outdoor fun.
+    </p>
+
+    <div id="count" class="count">Loading waitlist count...</div>
+
+    <div class="form-card">
+      <form id="waitlistForm">
+        <input type="text" id="name" name="name" placeholder="Full Name" required />
+        <input type="email" id="email" name="email" placeholder="Email Address" required />
+        <button id="submitBtn" type="submit">Join Waitlist</button>
+      </form>
+
+      <div class="small">
+        Join early, get your referral link, and move up the list by inviting friends.
+      </div>
+
+      <div id="message" class="message"></div>
+    </div>
+
+    <div class="reward-grid">
+      <div class="reward">
+        <h3>3 referrals</h3>
+        <p>Move up the line and unlock early access status.</p>
+      </div>
+      <div class="reward">
+        <h3>5 referrals</h3>
+        <p>Unlock a special GoPlay supporter badge.</p>
+      </div>
+      <div class="reward">
+        <h3>10 referrals</h3>
+        <p>Get first-access priority when new features launch.</p>
+      </div>
+      <div class="reward">
+        <h3>25 referrals</h3>
+        <p>Get entered for exclusive GoPlay merch and founder-family perks.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadCount() {
+      try {
+        const res = await fetch('/.netlify/functions/count');
+        const data = await res.json();
+        const total = Number(data.total || 0);
+        const label = total === 1 ? 'family already joined' : 'families already joined';
+        document.getElementById('count').textContent = `${total.toLocaleString()} ${label}`;
+      } catch (err) {
+        document.getElementById('count').textContent = 'Join the early families on the GoPlay waitlist';
+      }
+    }
+
+    loadCount();
+
+    document.getElementById('waitlistForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const message = document.getElementById('message');
+      const submitBtn = document.getElementById('submitBtn');
+
+      message.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Joining...';
+
+      const params = new URLSearchParams(window.location.search);
+      const referredBy = params.get('ref') || '';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        referredBy
+      };
+
+      try {
+        const res = await fetch('/.netlify/functions/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || 'Something went wrong.');
+        }
+
+        const url = new URL('/thanks.html', window.location.origin);
+        url.searchParams.set('code', data.referralCode);
+        url.searchParams.set('position', data.position);
+        url.searchParams.set('count', data.totalSignups);
+
+        window.location.href = url.toString();
+      } catch (err) {
+        message.textContent = err.message || 'Unable to join waitlist right now.';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Join Waitlist';
+      }
+    });
+  </script>
+</body>
+</html>
